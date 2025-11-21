@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>家計簿PWA</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>支出入力フォーム</h2>
+    <form id="expenseForm">
+      <label>日付: <input type="date" id="date"></label><br>
+
+      <label>項目: 
+        <select id="item" required>
+          <option value="家賃">家賃</option>
+          <option value="水道">水道</option>
+          <option value="電気代">電気代</option>
+          <option value="ガス代">ガス代</option>
+          <option value="通信費">通信費</option>
+          <option value="保険料">保険料</option>
+          <option value="食費">食費</option>
+          <option value="日用品">日用品</option>
+          <option value="被服費">被服費</option>
+          <option value="美容費">美容費</option>
+          <option value="交際費">交際費</option>
+          <option value="趣味費">趣味費</option>
+          <option value="交通費">交通費</option>
+          <option value="教育費">教育費</option>
+          <option value="医療費">医療費</option>
+          <option value="特別費">特別費</option>
+          <option value="雑費">雑費</option>
+        </select>
+      </label><br>
+
+      <label>支払い方法:
+        <select id="payment" required>
+          <option value="現金">現金</option>
+          <option value="Paypay">Paypay</option>
+          <option value="交通系">交通系</option>
+          <option value="クレジットカード">クレジットカード</option>
+          <option value="口座引き落とし">口座引き落とし</option>
+        </select>
+      </label><br>
+
+      <label>金額: <input type="number" id="amount" required></label><br>
+      <label>メモ: <input type="text" id="memo"></label><br>
+      <button type="submit">送信</button>
+    </form>
+    <div id="message"></div>
+  </div>
+
+<script>
+const form = document.getElementById('expenseForm');
+const message = document.getElementById('message');
+const GAS_URL = "GASのデプロイURL"; // ←ここにGASウェブアプリURLを貼る
+
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  const data = {
+    date: document.getElementById('date').value,
+    item: document.getElementById('item').value,
+    payment: document.getElementById('payment').value,
+    amount: document.getElementById('amount').value,
+    memo: document.getElementById('memo').value
+  };
+
+  try {
+    const res = await fetch(GAS_URL, {
+      method: "POST",
+      body: JSON.stringify(data)
+    });
+    const result = await res.json();
+    if(result.status === "success") {
+      message.textContent = "送信完了！";
+      form.reset();
+    } else {
+      message.textContent = "送信エラー: " + result.message;
+    }
+  } catch(err) {
+    message.textContent = "送信失敗: " + err.message;
+  }
+});
+</script>
+</body>
+</html>
